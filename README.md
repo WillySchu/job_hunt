@@ -308,7 +308,7 @@ Each run also reads mail from companies about your applications, and records wha
 | Offer | "pleased to extend an offer", "offer letter" | Offer |
 | Reply | A person at the company, none of the above | A reply; the stage stays |
 
-- **Which mail.** Gmail is asked for mail from the applicant-tracking systems in `tracking.ats_senders` (Greenhouse, Lever and Ashby to start) and from the companies you have open applications with, by name. Newsletters and other automated company mail with none of that wording are passed over.
+- **Which mail.** Gmail is asked for mail from the applicant-tracking systems in `tracking.ats_senders` (Greenhouse, Lever and Ashby to start) and from the companies you have open applications with, by name (plus ones closed as no response, since a late reply reopens those). Newsletters and other automated company mail with none of that wording are passed over.
 - **Which application.** A link to the posting itself decides first; then the sender's own domain (jobs@duckduckgo.com is DuckDuckGo) or the company's name in the email, with the role title settling between several roles at one company. Mail about a role you haven't logged is never put on one you have.
 - **Check these.** Mail it can't place, or whose wording it can't read, is listed under "Check these" in the next digest with its sender, subject and the reason. Reply with a command (`screen 412`) or leave it.
 - An application logged from its confirmation email gets the default resume version; `jobfeed edit 412 --resume v2` changes it. `edit` also sets `--cover-letter` / `--no-cover-letter`, `--referral` / `--no-referral`, and `--via` for roles found elsewhere.
@@ -323,6 +323,8 @@ jobfeed opens All Mail read-only and never marks, moves or deletes anything. It 
 .venv/bin/jobfeed mail --days 30            # look further back than the last check (mail already read is skipped)
 .venv/bin/jobfeed mail --dry-run --reread --days 14   # read the last two weeks again with the current rules
 ```
+
+A `--reread` also searches for the companies of closed applications, so mail for one you've since marked rejected still shows.
 
 The dry run prints each job email with what it was read as and the phrase that decided it, which is the way to check a company's mail is understood. If a company's confirmations come from a system that isn't listed, add its sending domain to `tracking.ats_senders`.
 

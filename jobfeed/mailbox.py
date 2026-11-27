@@ -120,12 +120,20 @@ def _term(company: str) -> list[str]:
     return [f'"{" ".join(words)}"', "".join(words)]      # "motive analytics" in a name; motiveanalytics in an address
 
 
-def queries(store: Store, addresses: Iterable[str], rules: TrackingRules, since: datetime) -> list[str]:
-    """Every search a check runs: your replies, the ATS senders, and your open applications' companies."""
+def searched(app: tracker.Application, reread: bool = False) -> bool:
+    """Whose company a check searches for: open applications, and ones closed as no response, since a late reply
+    reopens those. Re-reading (a dry run) searches every application, so mail for one closed since still shows."""
+    return reread or app.stage in tracker.OPEN_STAGES or app.stage == "no_response"
+
+
+def queries(store: Store, addresses: Iterable[str], rules: TrackingRules, since: datetime,
+            reread: bool = False) -> list[str]:
+    """Every search a check runs: your replies, the ATS senders, and the companies of the applications searched."""
     out = [query(addresses, since)]
     if rules.ats_senders:
         out.append(f"from:({' OR '.join(rules.ats_senders)}) {_after(since)}")
-    terms = sorted({t for app in tracker.list_applications(store) for t in _term(app.company)})
+    apps = [a for a in tracker.list_applications(store, include_closed=True) if searched(a, reread)]
+    terms = sorted({t for app in apps for t in _term(app.company)})
     for i in range(0, len(terms), NAMES_PER_SEARCH):
         out.append(f"from:({' OR '.join(terms[i:i + NAMES_PER_SEARCH])}) {_after(since)}")
     return out
@@ -213,7 +221,7 @@ def check(store: Store, source: MailSource, settings: MailSettings, rules: Track
     addresses = _addresses(settings)
     skip = set() if reread else seen_ids(store)
     found: dict[str, RawMail] = {}
-    for q in queries(store, addresses, rules, since):
+    for q in queries(store, addresses, rules, since, reread):
         for mail in source.find(q, skip=skip | set(found)):
             found[mail.gm_id] = mail
     parsed = [(m, message_from_bytes(m.raw, policy=policy.default)) for m in found.values()]

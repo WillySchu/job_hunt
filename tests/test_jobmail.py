@@ -180,6 +180,23 @@ def test_searches_cover_ats_senders_and_open_applications(pi, tmp_path):
     assert '"from:(myworkday.com) after:2026/11/06"' in pi.gmail.queries
 
 
+def test_no_response_companies_are_still_searched_for_a_late_reply(pi):
+    pi.cli(0, "apply", "--url", "https://x.example/1", "--company", "Orbit", "--title", "SRE")
+    pi.cli(0, "mark", "103", "no-response")
+    pi.run(1)
+    assert '"from:(orbit) after:2026/11/05"' in pi.gmail.queries
+
+
+def test_a_reread_searches_closed_applications_too(pi):
+    """Re-checking past mail with new rules has to find it even after you've closed the application by hand."""
+    pi.cli(0, "apply", "--url", "https://x.example/1", "--company", "Lithic", "--title", "Senior Software Engineer")
+    pi.cli(0, "mark", "103", "rejected")
+    pi.main(["mail", "--dry-run", *pi.args], 1)
+    assert not any("lithic" in q for q in pi.gmail.queries)
+    pi.main(["mail", "--dry-run", "--reread", "--days", "7", *pi.args], 1)
+    assert any(q.startswith('"from:(lithic) after:') for q in pi.gmail.queries)
+
+
 def test_a_confirmation_corrects_a_late_applied_date_and_counts_once(pi):
     pi.add(greenhouse_confirmation(NOW + timedelta(hours=1)))
     pi.cli(2, "apply", "101")                       # logged two days later, no --date
