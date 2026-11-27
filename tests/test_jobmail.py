@@ -15,7 +15,7 @@ from tests.conftest import router
 from tests.fake_gmail import ME, FakeGmail, reply
 from tests.job_mail_samples import (ashby_offer, ats_unknown, duckduckgo_confirmation, greenhouse_confirmation,
                                     greenhouse_rejection, job_mail, newsletter, recruiter_invite,
-                                    life360_confirmation, upstart_confirmation)
+                                    life360_confirmation, lithic_rejection, upstart_confirmation)
 
 NOW = datetime(2026, 11, 6, 19, 0, tzinfo=timezone.utc)   # Fri Nov 6, 11am in Seattle
 INBOX = ("\\Inbox",)
@@ -301,6 +301,29 @@ def test_upstart_confirmation_is_not_a_rejection():
 ])
 def test_candidates_whose_after_a_decision_is_still_a_rejection(body):
     assert _read(job_mail("Acme <no-reply@hire.lever.co>", "Your application", body, sent=NOW)).kind == "rejection"
+
+
+def test_lithic_rejection():
+    reading = _read(lithic_rejection(NOW))
+    assert reading.kind == "rejection" and reading.why == "were not selected"
+
+
+@pytest.mark.parametrize("body", [
+    "Unfortunately, your application wasn't selected for an interview.",
+    "We regret that you have not been shortlisted for this role.",
+    "After review, the team has decided they will not be moving your application forward.",
+    "We've decided not to progress your application at this time.",
+    "Unfortunately we are not advancing your candidacy for this role.",
+])
+def test_more_ways_of_saying_no(body):
+    assert _read(job_mail("Acme <no-reply@hire.lever.co>", "Your application", body, sent=NOW)).kind == "rejection"
+
+
+def test_a_confirmation_that_hedges_is_still_a_confirmation():
+    body = ("Thank you for applying to Acme! Our team will review your application. If you are not selected for an "
+            "interview, we will keep your resume on file for future openings.")
+    assert _read(job_mail("Acme <no-reply@hire.lever.co>", "Thanks for applying", body, sent=NOW)).kind == \
+        "confirmation"
 
 
 def test_life360_confirmation_is_not_an_offer():

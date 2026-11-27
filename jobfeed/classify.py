@@ -38,7 +38,9 @@ REJECTION = _P(
     r"\b(are|were) not (able|in a position) to (move|offer|proceed|advance)\b",
     r"\bposition has (now )?been filled\b",
     r"\bno longer (considering|being considered|under consideration)\b",
-    r"\b(have|has) not been selected\b",
+    # Past tense only: "if you are not selected, we'll keep your resume on file" is how confirmations hedge.
+    r"\b(have|has|had|was|were)( not|n'?t) (been )?(selected|chosen|shortlisted)\b",
+    r"\bnot (be )?(moving|advancing|progressing) (your application|your candidacy|you) forward\b",
     r"\bregret to inform\b",
     r"\bunable to offer you\b",
     # "candidates whose skills..." is a rejection only after a decision: "we'll only reach out to candidates whose
@@ -46,7 +48,7 @@ REJECTION = _P(
     r"\b(move|moving|proceed|proceeding|go|going|continue|continuing) forward with (other |a few |the )?"
     r"(candidates|applicants) whose\b",
     r"\b(pursue|pursuing|selected|chosen|chose|focus on|focusing on) (other |a few )?(candidates|applicants) whose\b",
-    r"\bnot (to )?(advance|progress) your (application|candidacy)\b",
+    r"\bnot (to )?(be )?(advance|advancing|progress|progressing) your (application|candidacy)\b",
 )
 INTERVIEW = _P(
     r"\byour availability\b",

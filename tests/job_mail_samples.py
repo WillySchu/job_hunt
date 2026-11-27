@@ -69,6 +69,19 @@ def ashby_offer(sent, company="Orbit"):
                     "attached.\n", sent=sent, reply_to="talent@orbit.dev")
 
 
+def lithic_rejection(sent):
+    """The real one (Nov 2026), which an earlier rule missed: "you were not selected", not "have not been"."""
+    return job_mail(
+        "Lithic Talent Acquisition <no-reply@ashbyhq.com>", "Your application to Lithic",
+        "Hi Will,\nThank you for submitting an application for the Senior Software Engineer, Issuing position at "
+        "Lithic. We really appreciate your interest in joining our company and are pleased that you decided to "
+        "invest time and effort in applying for one of our positions.\nWe received quite a large number of "
+        "applications and appreciate your patience during the application process. Unfortunately, you were not "
+        "selected to the next stage of the hiring process, but we will hold onto your application for any future "
+        "openings that you may be a good fit for.\nOnce again, thank you for your interest in working for Lithic. "
+        "We wish you the best of luck in your search.\nKind Regards,\nLithic Talent Acquisition Team\n", sent=sent)
+
+
 def life360_confirmation(sent):
     """The real one (Nov 2026), which an earlier rule read as an offer: its scam warning mentions a "formal offer"."""
     return job_mail(
